@@ -706,7 +706,15 @@ pub fn library_body(ui: &mut egui::Ui, shell: &mut CoreShell, layout: Layout, to
                         } else {
                             Color32::TRANSPARENT
                         };
-                        let stroke = if is_dirty {
+                        // The active and the selected slot keep their outline when they have unsaved edits
+                        // (GitHub #51): the red fill, red title and "*" still mark them unsaved, and other
+                        // slots with stashed drafts are red too, so the outline is what tells them apart.
+                        // 2 px, wider than the plain outlines, so it also stands out by more than colour.
+                        let stroke = if is_active && is_dirty {
+                            Stroke::new(2.0_f32, theme::OK)
+                        } else if is_selected && is_dirty {
+                            Stroke::new(2.0_f32, Color32::from_rgb(110, 145, 220))
+                        } else if is_dirty {
                             Stroke::new(1.3_f32, theme::ERR)
                         } else if is_active {
                             Stroke::new(1.2_f32, theme::OK)
